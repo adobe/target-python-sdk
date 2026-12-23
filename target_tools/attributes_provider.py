@@ -25,7 +25,7 @@ def create_indexed(response):
         if getattr(response, request_type) and getattr(response, request_type).mboxes:
             for mbox in getattr(response, request_type).mboxes:
                 name = mbox.name
-                for option in mbox.options:
+                for option in mbox.options or ():
                     if option.type == OptionType.JSON and option.content:
                         result[name] = {} if not result or not result.get(
                             name) else result[name]

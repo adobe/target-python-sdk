@@ -75,6 +75,19 @@ class TestAttributesProvider(unittest.TestCase):
     def setUp(self):
         self.attributes_provider = AttributesProvider(GET_OFFERS_RESPONSE)
 
+    def test_missing_options_does_not_hide_other_mboxes(self):
+        response = create_delivery_response({
+            "status": 200,
+            "execute": {"mboxes": [
+                {"index": 0, "name": "unmatched"},
+                {"index": 1, "name": "matched",
+                 "options": [{"type": "json", "content": {"enabled": True}}]}
+            ]}
+        })
+        response.execute.mboxes[0].options = None
+        provider = AttributesProvider({"response": response})
+        self.assertEqual(provider.as_object(), {"matched": {"enabled": True}})
+
     def test_get_response(self):
         self.assertDictEqual(self.attributes_provider.get_response(), GET_OFFERS_RESPONSE)
 

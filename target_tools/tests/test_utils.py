@@ -14,6 +14,7 @@ except ImportError:
     from mock import Mock, patch
 import unittest
 import datetime
+import pytz
 from copy import deepcopy
 from urllib3_mock import Responses
 from delivery_api_client import ChannelType
@@ -23,6 +24,7 @@ from target_tools.utils import get_mbox_names
 from target_tools.utils import memoize
 from target_tools.utils import add_mboxes_to_request
 from target_tools.utils import get_epoch_time
+from target_tools.utils import get_timezone_offset
 from target_tools.utils import is_empty
 from target_tools.utils import get_epoch_time_milliseconds
 
@@ -51,6 +53,22 @@ class TestUtils(unittest.TestCase):
             }
         }
         self.client = TargetClient.create(client_options)
+
+    def test_timezone_offset_during_repeated_hour(self):
+        zone = pytz.timezone("America/New_York")
+
+        class FixedClock(datetime.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return local.replace(tzinfo=None) if tz is None else local.astimezone(tz)
+
+        with patch("target_tools.utils.get_localzone", return_value=zone), \
+                patch("target_tools.utils.datetime.datetime", FixedClock):
+            for hour, expected in [(5, -240), (6, -300)]:
+                instant = FixedClock(2024, 11, 3, hour, 30, tzinfo=pytz.utc)
+                local = instant.astimezone(zone)
+                self.assertEqual(local.hour, 1)
+                self.assertEqual(get_timezone_offset(), expected)
 
     def test_get_mbox_names(self):
         opts = deepcopy(self.get_attributes_options)

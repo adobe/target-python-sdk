@@ -13,6 +13,7 @@ from json_logic import jsonLogic
 from target_decisioning_engine.allocation_provider import compute_allocation
 from target_decisioning_engine.constants import ACTIVITY_ID
 from target_decisioning_engine.context_provider import create_page_context
+from target_decisioning_engine.context_provider import create_referring_context
 from target_decisioning_engine.context_provider import create_mbox_context
 from target_tools.response_helpers import create_mbox_response
 from target_tools.utils import to_dict
@@ -47,7 +48,7 @@ class RuleEvaluator:
 
         if request_detail and request_detail.address:
             page = create_page_context(request_detail.address) or page
-            referring = create_page_context(request_detail.address) or referring
+            referring = create_referring_context(request_detail.address) or referring
 
         rule_context.update({
             "page": to_dict(page),

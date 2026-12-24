@@ -55,6 +55,11 @@ class TestUtils(unittest.TestCase):
         self.validate_parse_url(result, url, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, "myfavesite.com",
                                 EMPTY_STRING, "com")
 
+    def test_parse_url_preserves_www_prefix_inside_subdomain_label(self):
+        for label in ("wwwshop", "www2", "shop"):
+            result = parse_url("https://{}.example.com/".format(label))
+            self.assertEqual(result["subdomain"], label)
+
     def test_parse_url_with_subdomain_path_param_anchor(self):
         url = "http://www.myfavesite.com/posts?page=1#bottom"
         result = parse_url(url)

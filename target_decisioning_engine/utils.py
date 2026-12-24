@@ -70,7 +70,7 @@ def parse_url(url):
 
     result["domain"] = parsed_host.domain + "." + parsed_host.tld
 
-    if parsed_host.subdomain.startswith("www"):
+    if parsed_host.subdomain == "www" or parsed_host.subdomain.startswith("www."):
         result["subdomain"] = parsed_host.subdomain[3:]
     else:
         result["subdomain"] = parsed_host.subdomain

@@ -253,7 +253,7 @@ def get_epoch_time_milliseconds(utc_datetime=None):
 def get_timezone_offset():
     """Get local timezone offset from UTC"""
     timezone = get_localzone()
-    offset_minutes = timezone.utcoffset(datetime.datetime.now()).total_seconds() // SECONDS_IN_MINUTE
+    offset_minutes = datetime.datetime.now(timezone).utcoffset().total_seconds() // SECONDS_IN_MINUTE
     return parse_int(offset_minutes)
 
 
